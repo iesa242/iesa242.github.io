@@ -51,10 +51,11 @@
       </div>
 
       <div class="note warn">
-        <p><strong>Known problem on the live site (checked Dec 6, 2026).</strong></p>
+        <p><strong>The metals charts are switched off at the provider (checked Dec 6, 2026).</strong></p>
         <p>
-          The gold and silver history charts are not loading their history. The live price and the currency
-          charts work. The details are under <a href="#open-bug">Open bug</a> below.
+          Historical gold and silver prices need a paid plan at the price provider, and I no longer pay for it. So
+          the metals charts show only the live price. The live price and the currency charts work. What that
+          exposed in my code is under <a href="#open-bug">What the unpaid plan exposed</a> below.
         </p>
       </div>
 
@@ -168,10 +169,11 @@
         over the calculator's own buttons. Auto-focus is now skipped on touch devices.
       </p>
 
-      <h3 id="open-bug">Open bug: the metals charts have lost their history</h3>
+      <h3 id="open-bug">What the unpaid plan exposed</h3>
       <p>
-        While writing this page I called the live history route for a 1-year silver chart. It answered in
-        1.4 seconds with this:
+        The site was built on the provider's paid plan, which the historical-price endpoint requires. I stopped
+        paying for it, because the site does not earn enough to justify the cost. While writing this page I
+        called the live history route for a 1-year silver chart. It answered in 1.4 seconds with this:
       </p>
       <figure>
 <pre>{"success": true, "period": "1Y", "totalPoints": 260, "cachedPoints": 1,
@@ -181,21 +183,22 @@
       <p>
         The chart needs 260 points. One was served, and it is the live price. The other 259 were requested from
         the provider's historical endpoint and none came back. Every period I tried gave the same result for
-        silver, and gold's 1-year chart returned 11 of 260. The live price endpoint needs no key and still works, so the likely
-        cause is the API key or plan for historical data, which I have not confirmed yet.
+        silver, and gold's 1-year chart returned 11 of 260. The live price endpoint is free and needs no key, which is
+        why it still works.
       </p>
       <p>
-        This is the cost of a choice described above. A failed historical fetch returns nothing and raises
+        Losing the data was my decision. How the site handles losing it is a flaw, and it is the cost of a choice
+        described above. A failed historical fetch returns nothing and raises
         nothing, so the route still answers <code>success: true</code> with an almost empty chart, and it then
-        keeps that answer in memory for up to an hour. Nothing alerted me. The fix I would make first is to
-        report failed points in the response, refuse to cache a response that is mostly failures, and log the
-        provider's status code.
+        keeps that answer in memory for up to an hour. Nothing alerted me, and a visitor sees an empty chart with no explanation. The fix I would make first is
+        to report failed points in the response, refuse to cache a response that is mostly failures, log the
+        provider's status code, and show "history unavailable" on the chart.
       </p>
 
       <h2 id="verification">How it was verified</h2>
       <ul class="list">
         <li><strong>Type checking and the production build.</strong> TypeScript and <code>next build</code> run on every deploy, so a type error in the currency route had to be fixed before the site would ship.</li>
-        <li><strong>Counters in the response.</strong> <code>cachedPoints</code> and <code>totalPoints</code> show on any chart request whether the cache is being hit. They are also how the open bug above was found.</li>
+        <li><strong>Counters in the response.</strong> <code>cachedPoints</code> and <code>totalPoints</code> show on any chart request whether the cache is being hit. They are also how I confirmed the missing history above.</li>
         <li><strong>Production monitoring.</strong> Vercel Analytics and Speed Insights are wired in, behind the cookie-consent choice.</li>
         <li><strong>Checking the live site by hand</strong> on desktop and mobile. The card and chart mismatch and the keyboard bug are the kind of problem only that catches.</li>
       </ul>
