@@ -264,7 +264,9 @@ def is_body(self, keypoints: np.ndarray) -> bool:
         <li>
           <strong>Unit tests with fake models.</strong> The repository has 290 test functions in 19 files. Models
           and clocks are injected, so the alert rules, caching and state machines are tested without a camera or a
-          GPU. Run them with <code>python -m pytest -q</code>.
+          GPU. Run them with <code>python -m pytest -q</code>. The README's figure of 157 dates from the first
+          day and was not updated as tests were added. There is no CI in the repository, so the tests run on our
+          own laptops.
         </li>
         <li>
           <strong>A benchmark that runs the real loop.</strong> <code>src/guide_bench.py</code> pushes a clip
@@ -314,6 +316,7 @@ def is_body(self, keypoints: np.ndarray) -> bool:
 
       <h2 id="limits">Limitations and what I would do next</h2>
       <ul class="list">
+        <li><strong>No user testing.</strong> Nobody who is blind or has low vision has used it while moving, and the team's safety rules forbid blindfold or walking tests. Every measurement here comes from team members in a cleared room.</li>
         <li><strong>It is not a navigation aid.</strong> It cannot see glass, steps, curbs, drop-offs or poles. The README says so at the top.</li>
         <li><strong>Left and right are screen regions.</strong> Tilting or turning the phone changes them. A real version needs the phone's orientation sensor.</li>
         <li><strong>No trustworthy distance.</strong> Babar's tape-measure tests put the depth model 14 to 19% off after calibration, so distance is shown on screen as an estimate and never spoken.</li>

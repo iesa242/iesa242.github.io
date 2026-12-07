@@ -64,7 +64,7 @@
 
         <div class="hero-row">
           <p class="hero-role"><span class="prompt">&gt;</span> <span id="rotator" class="rotator">securing systems.</span><span class="caret" aria-hidden="true"></span></p>
-          <p class="hero-lede">Final-year Computer Science student aiming at a career in <strong>cybersecurity</strong>. I build and ship full-stack web apps, train AI models, and have spent years fixing real people's tech problems face to face.</p>
+          <p class="hero-lede">Final-year Computer Science student aiming at a career in <strong>cybersecurity</strong>. I build and ship full-stack web apps, evaluate AI model output, and have spent years fixing real people's tech problems face to face.</p>
         </div>
 
         <div class="hero-cta">
@@ -188,8 +188,8 @@
         <div class="card-copy">
           <p class="card-flag"><span class="amber">★ 1st place</span> Health &amp; Accessibility · Capital Hacks 5.0 · Nov 2026</p>
           <h3>Sentra Guide</h3>
-          <p class="card-sub">AI-powered assistive tech for people with visual impairments</p>
-          <p>Built in three days at Sacramento State's Carlsen Center with two teammates. Sentra uses real-time computer vision to identify nearby objects and obstacles, then speaks audio alerts so the user knows what's around them. We mounted a camera on a white cane to test it as a physical prototype, and reshaped the design around feedback from people with visual impairments, nurses and a retina specialist.</p>
+          <p class="card-sub">Camera-to-speech awareness prototype for people with visual impairments</p>
+          <p>Built in three days at Sacramento State's Carlsen Center with two teammates. Sentra runs an object detector on a phone camera feed and speaks short cues about what is in the user's path. My part included the check that stops a hand being announced as a person, the repeating caution alerts and the benchmark. We mounted a camera on a white cane to test it as a physical prototype, and reshaped the design around feedback from people with visual impairments, nurses and a retina specialist. It has not been through formal user testing.</p>
           <ul class="tags"><li>Computer vision</li><li>Python</li><li>Real-time audio</li><li>Hardware prototype</li><li>Team of 3</li></ul>
           <div class="card-links">
             <a class="link" href="projects/sentra.html">Read the case study <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
@@ -227,7 +227,7 @@
             <p class="card-flag"><span class="acc">● Live in production</span></p>
             <h3>NexaConvert</h3>
             <p class="card-sub">Conversions &amp; financial tools, full-stack</p>
-            <p>A full-stack web app on the Next.js App Router with real-time data, charts and live pricing. I built the API routes and caching layer for performance, and designed a modular architecture around several third-party APIs.</p>
+            <p>A public site for unit, currency and gold and silver conversions, built alone on the Next.js App Router. Two API routes sit between the browser and the price providers and cache each kind of data for as long as it stays true: 2 minutes for a 1-day chart, indefinitely for a past closing price.</p>
             <ul class="tags"><li>Next.js</li><li>React</li><li>API routes</li><li>Caching</li></ul>
             <div class="card-links">
               <a class="link" href="projects/nexaconvert.html">Read the case study <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
@@ -254,7 +254,7 @@
             <p class="card-flag"><span class="acc">● Live in production</span></p>
             <h3>American Adirai Forum</h3>
             <p class="card-sub">Community • Support • Connection</p>
-            <p>The official website for the American Adirai Forum community. Built with Next.js and TypeScript, with member accounts on Supabase, online payments through Stripe and PDF exports, deployed on Vercel.</p>
+            <p>Website and member portal for a community organisation, built alone: sign-up with admin approval, dues, and event payments through Stripe. Permissions are enforced in the database with column grants and row-level security. A security audit of my own code found that any member could have made themselves an admin, and I fixed it in a database trigger.</p>
             <ul class="tags"><li>Next.js</li><li>TypeScript</li><li>Supabase</li><li>Stripe</li><li>Tailwind CSS</li></ul>
             <div class="card-links">
               <a class="link" href="projects/aaf.html">Read the case study <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
@@ -278,8 +278,13 @@
             <p class="card-flag">Senior project · Team Haki Stack</p>
             <h3>Eyebrow Hub</h3>
             <p class="card-sub">Booking platform for a real client</p>
-            <p>A modern online booking site for a local eyebrow threading studio in Yuba City, built with my senior project team for a real client and presented at Sac State's Computer Science Senior Project Showcase.</p>
+            <p>An online booking site for an eyebrow threading studio in Yuba City, built with my senior project team for a real client and presented at Sac State's Computer Science Senior Project Showcase. My commits cover the database schema and health check, the admin login and route protection, the admin availability pages, and the clean-up of expired rate-limit rows.</p>
             <ul class="tags"><li>TypeScript</li><li>Vercel</li><li>Client work</li><li>Agile</li></ul>
+            <div class="card-links">
+              <a class="link" href="https://github.com/brentcrosby/eyebrow-hub" target="_blank" rel="noopener">Source on GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a class="link" href="https://github.com/brentcrosby/eyebrow-hub/commits/main/?author=iesa242" target="_blank" rel="noopener">My commits <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a class="link" href="https://eyebrow-hub-staging.vercel.app" target="_blank" rel="noopener">Staging site <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </div>
           </div>
         </article>
 
@@ -298,8 +303,12 @@
             <p class="card-flag">Team project</p>
             <h3>DiverseSmile</h3>
             <p class="card-sub">Dental clinic management system</p>
-            <p>A MERN-stack app covering appointments, billing and patient records. We ran it as an Agile team with sprints in Jira, and I worked on role-based access, scheduling, notifications and security practices.</p>
+            <p>A MERN-stack app covering appointments, billing and patient records, built by a team of six in spring 2025 with sprints in Jira. My commits cover the forgot-password flow with a one-time code, payroll calculation from logged hours with manual time punches, a Spanish language option, and the home and patient-profile pages.</p>
             <ul class="tags"><li>MongoDB</li><li>Express</li><li>React</li><li>Node.js</li><li>Jira</li></ul>
+            <div class="card-links">
+              <a class="link" href="https://github.com/FrazzAhmed1/DiverseSmile" target="_blank" rel="noopener">Source on GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a class="link" href="https://github.com/FrazzAhmed1/DiverseSmile/commits/main/?author=iesa242" target="_blank" rel="noopener">My commits <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </div>
           </div>
         </article>
       </div>

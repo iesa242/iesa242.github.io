@@ -94,8 +94,9 @@ Stripe Checkout</pre>
       <h3>Tradeoff 1: permissions live in the database</h3>
       <p>
         It is quicker to check roles in the page code and let the database accept any write from a signed-in user.
-        I did the opposite. Signed-in users have no general write access to the <code>profiles</code> table; they
-        are granted <code>UPDATE</code> on four named columns only:
+        I did the opposite. Signed-in users have no general write access to the <code>profiles</code> table. The
+        lock-down migration grants them <code>UPDATE</code> on four named columns, and a later migration adds
+        <code>phone</code> the same way:
       </p>
       <figure>
 <pre>REVOKE INSERT, UPDATE ON TABLE public.profiles FROM anon, authenticated;
@@ -140,8 +141,8 @@ GRANT UPDATE (
 
       <h3>Any member could have made themselves an admin</h3>
       <p>
-        In November 2026, just before I opened self-service sign-up, a security audit of the code turned up several
-        problems. The worst was in a database trigger from the first member-directory work. When a profile row is created, the trigger
+        In November 2026, just before I opened self-service sign-up, I audited my own code for security problems.
+        No outside reviewer was involved. The audit turned up several problems. The worst was in a database trigger from the first member-directory work. When a profile row is created, the trigger
         looks up the membership ID on the member directory and copies that member's role onto the profile. It did
         not check that the account creating the profile owned that membership ID. A signed-in user could insert
         their own profile with an admin's membership ID and inherit the admin role.
