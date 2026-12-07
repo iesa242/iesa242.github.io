@@ -29,7 +29,7 @@
       <h1>NexaConvert: live price charts without calling the price API on every visit</h1>
       <p class="cs-lead">
         A public site for unit conversions, currency exchange and gold and silver prices. The interesting part is
-        the server side: two API routes sit between the browser and paid third-party data, and decide when a stored
+        the server side: two API routes sit between the browser and third-party price data, and decide when a stored
         answer is good enough.
       </p>
 
@@ -199,7 +199,7 @@
       <ul class="list">
         <li><strong>Type checking and the production build.</strong> TypeScript and <code>next build</code> run on every deploy, so a type error in the currency route had to be fixed before the site would ship.</li>
         <li><strong>Counters in the response.</strong> <code>cachedPoints</code> and <code>totalPoints</code> show on any chart request whether the cache is being hit. They are also how I confirmed the missing history above.</li>
-        <li><strong>Production monitoring.</strong> Vercel Analytics and Speed Insights are wired in, behind the cookie-consent choice.</li>
+        <li><strong>Page-level monitoring only.</strong> Vercel Analytics and Speed Insights record page views and load speed, behind the cookie-consent choice. They do not watch the API routes, which is why the missing metals history went unnoticed.</li>
         <li><strong>Checking the live site by hand</strong> on desktop and mobile. The card and chart mismatch and the keyboard bug are the kind of problem only that catches.</li>
       </ul>
       <p>There are no automated tests in this project.</p>

@@ -44,6 +44,7 @@
         <a class="primary" href="https://github.com/babarchechi/sentra">Source on GitHub</a>
         <a href="https://github.com/babarchechi/sentra/commits/main/?author=iesa242">My commits</a>
         <a href="https://github.com/babarchechi/sentra/blob/main/docs/VALIDATION.md">Measured results</a>
+        <a href="https://docs.google.com/presentation/d/1YVKEa6YSNDZY5uoK6RXyPcbn5VOsfBgCVnW3ip2RYsY/edit?usp=sharing">Presentation and demo</a>
       </div>
 
       <div class="note">
@@ -212,7 +213,8 @@ def is_body(self, keypoints: np.ndarray) -> bool:
         which is the most dangerous possible outcome for this app. I changed it so an unconfirmed box is relabelled
         instead of removed. Off to the side it stays silent, which still handles the hand. Large and central it
         becomes "Possible obstacle ahead." The same review found that without tracking the check ran on every
-        frame, so I added verdict reuse for boxes that overlap a recently checked one.
+        frame, so I added verdict reuse for boxes that overlap a recently checked one. The person check is
+        <a href="https://github.com/babarchechi/sentra/pull/12">pull request 12</a>.
       </p>
       <div class="table-scroll">
         <table>
@@ -238,7 +240,8 @@ def is_body(self, keypoints: np.ndarray) -> bool:
         stream had stalled. My idle screen reused the last frame's canvas. Babar's review caught the consequence:
         pressing the privacy key during a switch left the camera picture on screen. He measured 295,061 leftover
         image pixels in his reproduction. The idle screen now blanks the video area whenever privacy is on, the
-        count is 0, and a test covers it.
+        count is 0, and a test covers it. The camera picker is
+        <a href="https://github.com/babarchechi/sentra/pull/11">pull request 11</a>.
       </p>
 
       <h3>Falls from a forward lean were missed</h3>
@@ -248,7 +251,8 @@ def is_body(self, keypoints: np.ndarray) -> bool:
         the posture flips to "lying" before the hip-speed window has seen the drop, so the fall was classed as a
         slow lie-down. I made a fast drop still count for a short window after the posture changes, and started
         the on-ground timer at the later of the two events. The regression tests sweep 20 to 40 degree leans, two
-        fall durations and 20 frame phases, and each new test fails on the old code.
+        fall durations and 20 frame phases, and each new test fails on the old code. The state machine is
+        <a href="https://github.com/babarchechi/sentra/pull/6">pull request 6</a>.
       </p>
 
       <h3>A plain wall with a lighting gradient did not count as featureless</h3>
@@ -256,7 +260,8 @@ def is_body(self, keypoints: np.ndarray) -> bool:
         The blocked-camera caution fires when the image has almost no texture. I measured texture as the standard
         deviation of the whole image, and a plain wall lit from one side has a large standard deviation even though
         it has no features. I replaced it with the energy left after subtracting a Gaussian-blurred copy of the
-        image, which removes slow brightness changes and keeps edges and noise.
+        image, which removes slow brightness changes and keeps edges and noise. That change is
+        <a href="https://github.com/babarchechi/sentra/pull/20">pull request 20</a>.
       </p>
 
       <h2 id="verification">How it was verified</h2>
@@ -284,7 +289,7 @@ def is_body(self, keypoints: np.ndarray) -> bool:
       </ul>
 
       <h3>Benchmark: model input size against speed</h3>
-      <p>My laptop, CPU only, on battery, 200 measured frames per row from a 30 fps clip:</p>
+      <p>My laptop (Windows 11, Intel CPU, no GPU, Python 3.12), on battery, 200 measured frames per row from a 30 fps clip:</p>
       <div class="table-scroll">
         <table>
           <thead><tr><th class="num">Input size</th><th>Tracking</th><th class="num">fps</th><th class="num">Model ms (median)</th><th class="num">Capture→decision ms (median)</th><th class="num">Objects / frame</th></tr></thead>
