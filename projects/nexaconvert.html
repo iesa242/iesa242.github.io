@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NexaConvert case study — Mohamed Thameezudeen</title>
+  <meta name="description" content="Case study: NexaConvert, a live Next.js site for unit, currency and precious-metal conversions. How the API routes cache third-party price data, and the bugs that showed up in production.">
+  <meta name="theme-color" content="#f4f2ec">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/case.css">
+</head>
+<body>
+  <header class="cs-top">
+    <a class="cs-brand" href="../index.html">Mohamed Thameezudeen</a>
+    <nav aria-label="Site">
+      <a href="../index.html#work">All projects</a>
+      <a href="https://github.com/iesa242">GitHub</a>
+      <a href="mailto:mohamediesa3@gmail.com">Email</a>
+    </nav>
+  </header>
+
+  <div class="cs">
+    <main>
+      <p class="cs-kicker">Case study · Solo build · Live in production</p>
+      <h1>NexaConvert: live price charts without calling the price API on every visit</h1>
+      <p class="cs-lead">
+        A public site for unit conversions, currency exchange and gold and silver prices. The interesting part is
+        the server side: two API routes sit between the browser and paid third-party data, and decide when a stored
+        answer is good enough.
+      </p>
+
+      <dl class="cs-meta">
+        <div><dt>Role</dt><dd>Sole developer</dd></div>
+        <div><dt>When</dt><dd>Mar – Apr 2026</dd></div>
+        <div><dt>Stack</dt><dd>Next.js 16, React 19, TypeScript, Recharts</dd></div>
+        <div><dt>Size</dt><dd>83 commits</dd></div>
+      </dl>
+
+      <div class="cs-actions">
+        <a class="primary" href="https://nexaconvert.com">Visit the live site</a>
+        <a href="https://nexaconvert.com/gold-silver-prices">Gold and silver charts</a>
+      </div>
+
+      <div class="note warn">
+        <p><strong>Source is private.</strong></p>
+        <p>The repository is not public. The code on this page is copied from it unchanged.</p>
+      </div>
+
+      <h2 id="problem">The problem</h2>
+      <p>
+        A gold price chart for "10 years" is hundreds of data points, and each point is a separate request to the
+        price provider. If every visitor triggered those requests, the page would be slow and one busy hour would
+        hammer the provider. But a price site that shows stale numbers is useless. So each kind of data needs its
+        own answer to one question: how old may this be?
+      </p>
+      <ul class="list">
+        <li>Yesterday's closing price never changes.</li>
+        <li>The live price changes every few seconds, and a visitor will tolerate a few minutes.</li>
+        <li>The 1-day chart is in between: mostly settled, with a moving right-hand edge.</li>
+      </ul>
+
+      <h2 id="boundary">What I built, and what I did not</h2>
+      <ul class="list">
+        <li><strong>Mine:</strong> the whole application, starting from the standard <code>create-next-app</code> template: the converter and calculator pages, the two data routes (<code>app/api/metals</code>, <code>app/api/currency-history</code>), the chart components, the sitemap and the cookie-consent flow.</li>
+        <li><strong>Not mine:</strong> the price data comes from gold-api.com and fxratesapi.com. Charts are drawn with Recharts. Email goes through Resend. Hosting is Vercel.</li>
+        <li><strong>How I worked:</strong> I used an AI coding assistant, and several commits carry its co-author line.</li>
+      </ul>
+
+      <h2 id="architecture">How it works</h2>
+      <p>
+        The browser never calls a price provider. It calls my route, and the API keys stay in server environment
+        variables. The metals route then answers from the cheapest layer that is still fresh enough.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Layer</th><th>Holds</th><th>Kept for</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>1. In-memory response</td><td>The whole chart response for one metal and period</td><td>2 min (1D), 5 min (5D, 1M), 60 min (longer)</td><td>Most requests are repeats of the same chart</td></tr>
+            <tr><td>2. Per-point file</td><td>One historical closing price</td><td>Indefinitely</td><td>A past close does not change, so it is fetched once</td></tr>
+            <tr><td>3. Live price</td><td>Current gold and silver price</td><td>5 min</td><td>Shared by the price cards and the last point of every chart</td></tr>
+            <tr><td>4. Provider</td><td>Anything still missing</td><td>–</td><td>Fetched in parallel batches of 20</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure>
+<pre>function getHistoryCacheTTL(period: string): number {
+  switch (period) {
+    case "1D": return 2 * 60 * 1000;
+    case "5D": return 5 * 60 * 1000;
+    case "1M": return 5 * 60 * 1000;
+    default: return 60 * 60 * 1000;
+  }
+}</pre>
+        <figcaption>app/api/metals/route.ts: shorter periods go stale faster, so they are kept for less time.</figcaption>
+      </figure>
+
+      <h3>Tradeoff 1: cache points, not just responses</h3>
+      <p>
+        Caching only whole responses is simpler, but the 1-month, 6-month and 1-year charts share most of their
+        dates. Storing each date's close under its own key means a new chart period reuses what other periods
+        already fetched, and only the gaps go to the provider. The response reports how many points came from
+        cache (<code>cachedPoints</code> of <code>totalPoints</code>), which is how I check it is working.
+      </p>
+
+      <h3>Tradeoff 2: the newest point is always live</h3>
+      <p>
+        The last point of every chart is replaced with the live price instead of a stored close, so the right-hand
+        edge of the chart always agrees with the price card above it. That costs one live lookup per uncached chart
+        request, and layer 3 absorbs most of those.
+      </p>
+
+      <h3>Tradeoff 3: build the intraday currency series myself</h3>
+      <p>
+        For currencies, the route polls the latest rate at most every 10 minutes per pair and appends it to a
+        rolling 24-hour file, trimming older points on each write. The 1-day currency chart is drawn from that
+        file. The cost is a sparse chart for a pair nobody has looked at yet, so the route backfills with daily
+        points until enough polls have accumulated.
+      </p>
+
+      <h2 id="debugging">Bugs and edge cases</h2>
+
+      <h3>The file cache worked on my laptop and failed on Vercel</h3>
+      <p>
+        The per-point cache wrote JSON files under the project folder. Locally that was fine. In production the
+        project folder is read-only: a serverless function may write only to <code>/tmp</code>. The fix was one
+        line in each route, keeping local development unchanged:
+      </p>
+      <figure>
+<pre>- const CACHE_DIR = path.join(process.cwd(), "data", "cache");
++ const CACHE_DIR = path.join(process.env.VERCEL ? "/tmp" : process.cwd(), "data", "cache");</pre>
+        <figcaption>Commit e1ec971, "Fix disk cache path for Vercel serverless (use /tmp)"</figcaption>
+      </figure>
+      <p>
+        The lesson was bigger than the line. My cache helpers swallow write errors on purpose, so that a cache
+        failure never breaks a page. The same choice makes a broken cache hard to notice, which is why the
+        <code>cachedPoints</code> counter matters.
+      </p>
+
+      <h3>"Today" on the price card disagreed with the 1-day chart</h3>
+      <p>
+        The price card computed today's change from the last 24 hours. The 1-day chart was built from hourly
+        points across one gold trading session, which starts at 6 PM New York time. Two correct calculations with
+        different starting points gave two different percentages on the same screen. I rebuilt the 1-day chart as
+        a rolling 24-hour window in 5-minute steps, so the card and the chart start from the same moment.
+      </p>
+
+      <h3>Chart times were in the server's time zone</h3>
+      <p>
+        Timestamps were formatted into text on the server, so every visitor saw the server's clock. The route now
+        returns raw timestamps and the chart formats them in the visitor's own time zone.
+      </p>
+
+      <h3>The calculator opened the phone keyboard on load</h3>
+      <p>
+        The scientific calculator focused its input when the page loaded. On a phone that pops the keyboard up
+        over the calculator's own buttons. Auto-focus is now skipped on touch devices.
+      </p>
+
+      <h2 id="verification">How it was verified</h2>
+      <ul class="list">
+        <li><strong>Type checking and the production build.</strong> TypeScript and <code>next build</code> run on every deploy, so a type error in the currency route had to be fixed before the site would ship.</li>
+        <li><strong>Counters in the response.</strong> <code>cachedPoints</code> and <code>totalPoints</code> show on any chart request whether the cache is being hit.</li>
+        <li><strong>Production monitoring.</strong> Vercel Analytics and Speed Insights are wired in, behind the cookie-consent choice.</li>
+        <li><strong>Checking the live site by hand</strong> on desktop and mobile. The card and chart mismatch and the keyboard bug are the kind of problem only that catches.</li>
+      </ul>
+      <p>There are no automated tests in this project.</p>
+
+      <h2 id="limits">Limitations and what I would do next</h2>
+      <ul class="list">
+        <li><strong>The cache is per server instance.</strong> Memory and <code>/tmp</code> belong to one serverless instance and disappear when it is recycled, so a cold start refetches. A shared store would make the "fetch a past close once" rule true across instances.</li>
+        <li><strong>No protection against a burst.</strong> Two visitors asking for the same uncached chart at the same moment both go to the provider. In-flight requests for the same key should be shared.</li>
+        <li><strong>Silent failures.</strong> Swallowed cache and provider errors should at least be logged and counted.</li>
+        <li><strong>Tests for the date logic.</strong> The code that picks chart points across time zones and daylight saving is the part most likely to break, and it has no tests.</li>
+      </ul>
+    </main>
+  </div>
+
+  <footer class="cs-foot">
+    <a href="sentra.html">← Previous: Sentra Guide</a>
+    <a href="aaf.html">Next: American Adirai Forum →</a>
+  </footer>
+</body>
+</html>

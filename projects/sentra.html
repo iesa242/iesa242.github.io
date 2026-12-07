@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentra Guide case study — Mohamed Thameezudeen</title>
+  <meta name="description" content="Case study: Sentra Guide, a camera-to-speech awareness prototype built by a team of three at Capital Hacks 5.0. What I built, the design tradeoffs, the bugs found in review and the measured results.">
+  <meta name="theme-color" content="#f4f2ec">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/case.css">
+</head>
+<body>
+  <header class="cs-top">
+    <a class="cs-brand" href="../index.html">Mohamed Thameezudeen</a>
+    <nav aria-label="Site">
+      <a href="../index.html#work">All projects</a>
+      <a href="https://github.com/iesa242">GitHub</a>
+      <a href="mailto:mohamediesa3@gmail.com">Email</a>
+    </nav>
+  </header>
+
+  <div class="cs">
+    <main>
+      <p class="cs-kicker">Case study · Group project · Capital Hacks 5.0</p>
+      <h1>Sentra Guide: a phone camera that says what is in your way</h1>
+      <p class="cs-lead">
+        A Python prototype that watches a phone camera, decides which nearby things matter, and speaks short cues such as
+        "Chair ahead." It was built by a team of three in one hackathon weekend, and it took 1st place in the
+        Health &amp; Accessibility track.
+      </p>
+
+      <dl class="cs-meta">
+        <div><dt>Team</dt><dd>3 people (group project)</dd></div>
+        <div><dt>When</dt><dd>Nov 6–8, 2026</dd></div>
+        <div><dt>Stack</dt><dd>Python, OpenCV, Ultralytics YOLO</dd></div>
+        <div><dt>My share</dt><dd>25 of 73 commits</dd></div>
+      </dl>
+
+      <div class="cs-actions">
+        <a class="primary" href="https://github.com/babarchechi/sentra">Source on GitHub</a>
+        <a href="https://github.com/babarchechi/sentra/commits/main/?author=iesa242">My commits</a>
+        <a href="https://github.com/babarchechi/sentra/blob/main/docs/VALIDATION.md">Measured results</a>
+      </div>
+
+      <div class="note">
+        <p><strong>This was a group project.</strong></p>
+        <p>
+          Sentra was built by Babar, Swechha and me. The repository belongs to Babar
+          (<a href="https://github.com/babarchechi/sentra">babarchechi/sentra</a>). The section
+          <a href="#boundary">What I built</a> separates my work from my teammates' work, and the "My commits"
+          link above lists every commit under my account. I used an AI coding assistant during the build, and each of my changes went
+          through a pull request that a teammate reviewed before it merged.
+        </p>
+      </div>
+
+      <h2 id="problem">The problem</h2>
+      <p>
+        A person who is blind or has low vision can sweep the ground with a cane, but the cane says nothing about a
+        chair two metres ahead or a person standing off to one side. Sentra Guide is an experiment in adding that
+        awareness with hardware people already carry: a phone held or mounted facing forward streams video to a
+        laptop, and the laptop speaks what it sees.
+      </p>
+      <p>Detecting objects is the easy part, because an off-the-shelf model does it. The hard parts are everything after detection:</p>
+      <ul class="list">
+        <li><strong>Deciding what to say.</strong> A room has dozens of detectable things. Reading them all out is noise, and noise gets ignored.</li>
+        <li><strong>Staying current.</strong> A cue about a frame from two seconds ago is wrong by the time it is spoken.</li>
+        <li><strong>Not lying.</strong> The model knows 80 object classes. It cannot see glass doors, steps or poles, so silence can never be allowed to mean "the way is clear".</li>
+      </ul>
+      <p>
+        The project started as a fall-detection app and pivoted on the first day to this guide. Both apps are in
+        the repository and share the camera code.
+      </p>
+
+      <h2 id="boundary">What I built, and what my teammates built</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Who</th><th>Parts</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Me</strong></td>
+              <td>
+                Fall-detection state machine (<code>posture.py</code>); Windows camera reader and the live camera
+                picker (<code>windows_camera.py</code>, <code>guide/cameras.py</code>); benchmark script and
+                stale-frame tests (<code>guide_bench.py</code>); the person check that stops hands being announced
+                as people (<code>guide/person_check.py</code>); caution warnings and the in-path filter in the alert
+                policy (<code>guide/alerts.py</code>); the floor scan for obstacles the detector cannot name, and the
+                wall and blocked-camera cautions (<code>guide/obstacles.py</code>); the tests for each.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Babar</strong></td>
+              <td>
+                Repository skeleton and the shared event contract; frame capture and the first pose pipeline; the
+                pivot to Sentra Guide and the first camera-to-speech slice; the evaluation report; the dashboard
+                window; on-screen estimated distance; most of the documentation.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Swechha</strong></td>
+              <td>
+                The fall-app dashboard with alerts and privacy mode; the phone speech page that speaks cues in a
+                phone browser; the validation runs on an iPhone.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Not ours</strong></td>
+              <td>
+                The detection, pose, tracking and segmentation models come from Ultralytics (YOLO26n, ByteTrack).
+                We did not train a model. Our code is the logic around them.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The alert policy and the pipeline loop were shared files. Babar wrote the first version of each and I
+        extended them, so I describe below only the rules I added.
+      </p>
+
+      <h2 id="architecture">How it works</h2>
+      <p>Everything runs in one Python process on a Windows laptop. The phone is only a camera.</p>
+      <figure>
+<pre>phone / webcam
+   │  MJPEG over the phone's own hotspot
+   ▼
+FrameSource          reader thread keeps ONLY the newest frame
+   ▼
+ObjectDetector       YOLO26n + ByteTrack track IDs
+   ▼
+PersonCheck          pose model confirms a body before "person"   ← mine
+   ▼
+ObstacleScanner      floor segmentation on a background thread     ← mine
+   ▼
+SpatialEstimator     left / ahead / right from screen regions
+   ▼
+AlertPolicy          persistence, cooldown, in-path filter,
+   │                 cautions, stale-frame rule                    ← cautions and path filter mine
+   ▼
+voice  +  JSON-lines event log  +  debug window  +  phone page</pre>
+        <figcaption>Pipeline as built. The full version with thread and queue bounds is in docs/ARCHITECTURE.md.</figcaption>
+      </figure>
+
+      <h3>Tradeoff 1: drop frames instead of queueing them</h3>
+      <p>
+        The camera reader holds exactly one frame and overwrites it. When the model is slow, the loop skips frames
+        and never falls behind. On top of that, any frame older than one second by the time it has been analysed is
+        barred from triggering a cue. The cost is that a slow laptop sees less. The alternative, a queue, produces
+        confident cues about a scene the user has already walked past, which is worse. I wrote the tests that pin
+        this rule down: a late frame never speaks, the next fresh frame does, and each test fails if the rule is
+        turned off.
+      </p>
+
+      <h3>Tradeoff 2: name only what is in the path</h3>
+      <p>
+        The first version announced everything it recognised, and our own validation log recorded a cue every
+        2.5 to 5 seconds while someone moved around. I changed the policy so an object is named only if its box
+        overlaps the central band of the image and is at least 20% of the frame tall. A chair against the wall or a
+        person far away stays silent but stays on the debug screen with the reason it was not spoken. This trades
+        completeness for attention: the user hears less, and what they hear is about where they are heading. The
+        old behaviour is one flag away (<code>--announce-sides</code>).
+      </p>
+
+      <h3>Tradeoff 3: a caution repeats, an ordinary cue does not</h3>
+      <p>
+        Ordinary cues are said once and then held back by a cooldown. That is wrong for something large and
+        central, so I added a second kind of alert. Anything in the central band that fills at least half the frame
+        height for 3 of the last 5 frames becomes "Caution, chair ahead." It jumps the queue, repeats every
+        2 seconds while the thing stays there, and makes an Android phone vibrate. When the obstacle goes away the
+        caution stops silently. We agreed as a team that the app would never say "clear" or "safe", because a
+        missing detection is not evidence of a free path, and a test enforces that those words are never produced.
+      </p>
+
+      <h3>Tradeoff 4: pay for a second model only when needed</h3>
+      <p>
+        The person check runs a pose model that costs about as much as the main detector. Running it on every frame
+        would halve the frame rate, so a verdict is cached per track ID: 2 seconds for a confirmed person and
+        0.5 seconds for a rejected one, so that someone who walks into frame hand-first is re-checked quickly.
+      </p>
+
+      <h2 id="debugging">Bugs and edge cases</h2>
+
+      <h3>The camera holder's own hand was announced as a person</h3>
+      <p>
+        Holding the phone out in front puts your hand and forearm in the picture, and the detector labelled them
+        "person". My first idea was a higher score threshold. The numbers ruled it out: hands scored 0.51 to 0.87
+        and real people scored 0.86 to 0.92, so the ranges overlap. The detector learned "person" from photos where
+        any visible part of someone counts.
+      </p>
+      <p>
+        The fix was to ask a different question. A pose model returns body keypoints, so a "person" box is
+        confirmed only if an overlapping pose detection has at least two confident keypoints on the head,
+        shoulders, hips or legs. Elbows and wrists are left out on purpose:
+      </p>
+      <figure>
+<pre># COCO keypoint order. Elbows (7, 8) and wrists (9, 10) are left out on purpose.
+BODY_KEYPOINTS = (0, 1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16)  # head, shoulders, hips, knees, ankles
+
+def is_body(self, keypoints: np.ndarray) -> bool:
+    cfg = self.config
+    seen = keypoints[list(BODY_KEYPOINTS), 2] >= cfg.min_keypoint_conf
+    return int(seen.sum()) >= cfg.min_body_keypoints</pre>
+        <figcaption>src/sentra/guide/person_check.py</figcaption>
+      </figure>
+      <p>
+        Review then found a hole in my first version. I had removed unconfirmed boxes entirely, and Babar showed
+        with a cropped test image that a real person standing very close, with only chest to waist in view, has no
+        head, shoulder, hip or leg keypoints either. My filter would have deleted that person and said nothing,
+        which is the most dangerous possible outcome for this app. I changed it so an unconfirmed box is relabelled
+        instead of removed. Off to the side it stays silent, which still handles the hand. Large and central it
+        becomes "Possible obstacle ahead." The same review found that without tracking the check ran on every
+        frame, so I added verdict reuse for boxes that overlap a recently checked one.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Run (same clip, 640 px)</th><th>Power</th><th>Tracking</th><th class="num">fps</th><th class="num">Pose model ran on</th></tr></thead>
+          <tbody>
+            <tr><td>No check</td><td>plugged in</td><td>on</td><td class="num">27.6</td><td class="num">–</td></tr>
+            <tr><td>Person check</td><td>plugged in</td><td>on</td><td class="num">27.8</td><td class="num">13 of 220 frames</td></tr>
+            <tr><td>No check</td><td>battery</td><td>off</td><td class="num">14.6</td><td class="num">–</td></tr>
+            <tr><td>Person check, first version</td><td>battery</td><td>off</td><td class="num">7.2</td><td class="num">220 of 220</td></tr>
+            <tr><td>Person check, reusing verdicts</td><td>battery</td><td>off</td><td class="num">12.4</td><td class="num">56 of 220</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        With tracking on, the check costs nothing measurable. Without tracking it now costs about 15% instead of
+        half. Because it had not been shown working on a real hand in a live run, I also made it opt-in
+        (<code>--person-check</code>) instead of on by default.
+      </p>
+
+      <h3>Privacy mode kept showing the camera picture</h3>
+      <p>
+        When I added the live camera picker, the window needed something to draw while a camera was switching or a
+        stream had stalled. My idle screen reused the last frame's canvas. Babar's review caught the consequence:
+        pressing the privacy key during a switch left the camera picture on screen. He measured 295,061 leftover
+        image pixels in his reproduction. The idle screen now blanks the video area whenever privacy is on, the
+        count is 0, and a test covers it.
+      </p>
+
+      <h3>Falls from a forward lean were missed</h3>
+      <p>
+        In the original fall detector, a fall is a fast hip drop followed by time on the ground. Review of my state
+        machine found that when someone falls from a lean, their bounding box goes wide at around 50 degrees and
+        the posture flips to "lying" before the hip-speed window has seen the drop, so the fall was classed as a
+        slow lie-down. I made a fast drop still count for a short window after the posture changes, and started
+        the on-ground timer at the later of the two events. The regression tests sweep 20 to 40 degree leans, two
+        fall durations and 20 frame phases, and each new test fails on the old code.
+      </p>
+
+      <h3>A plain wall with a lighting gradient did not count as featureless</h3>
+      <p>
+        The blocked-camera caution fires when the image has almost no texture. I measured texture as the standard
+        deviation of the whole image, and a plain wall lit from one side has a large standard deviation even though
+        it has no features. I replaced it with the energy left after subtracting a Gaussian-blurred copy of the
+        image, which removes slow brightness changes and keeps edges and noise.
+      </p>
+
+      <h2 id="verification">How it was verified</h2>
+      <ul class="list">
+        <li>
+          <strong>Unit tests with fake models.</strong> The repository has 290 test functions in 19 files. Models
+          and clocks are injected, so the alert rules, caching and state machines are tested without a camera or a
+          GPU. Run them with <code>python -m pytest -q</code>.
+        </li>
+        <li>
+          <strong>A benchmark that runs the real loop.</strong> <code>src/guide_bench.py</code> pushes a clip
+          through the same pipeline as the app, skips warm-up frames, and prints a Markdown table.
+        </li>
+        <li>
+          <strong>Pull request review.</strong> Code needed approval from another teammate. Three of the four bugs
+          above were found that way.
+        </li>
+        <li>
+          <strong>Live runs written down.</strong> Each run ends with a summary line in a JSON-lines log, and
+          <a href="https://github.com/babarchechi/sentra/blob/main/docs/VALIDATION.md">docs/VALIDATION.md</a>
+          records only what was measured, including the tests that have not been done.
+        </li>
+      </ul>
+
+      <h3>Benchmark: model input size against speed</h3>
+      <p>My laptop, CPU only, on battery, 200 measured frames per row from a 30 fps clip:</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th class="num">Input size</th><th>Tracking</th><th class="num">fps</th><th class="num">Model ms (median)</th><th class="num">Capture→decision ms (median)</th><th class="num">Objects / frame</th></tr></thead>
+          <tbody>
+            <tr><td class="num">640</td><td>on</td><td class="num">15.0</td><td class="num">64.7</td><td class="num">81.0</td><td class="num">4.7</td></tr>
+            <tr><td class="num">640</td><td>off</td><td class="num">16.1</td><td class="num">61.4</td><td class="num">77.8</td><td class="num">4.8</td></tr>
+            <tr><td class="num">480</td><td>on</td><td class="num">19.1</td><td class="num">51.0</td><td class="num">70.5</td><td class="num">4.5</td></tr>
+            <tr><td class="num">320</td><td>on</td><td class="num">28.5</td><td class="num">34.5</td><td class="num">51.9</td><td class="num">3.8</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Two findings changed how we ran the demo. Input size is the main lever, and tracking costs only 1 to 3 ms.
+        Battery power roughly doubled model time compared with the plugged-in demo laptop (33 ms at 640), so the
+        demo ran plugged in, with 320 as the battery fallback. The smaller size also finds fewer objects, which is
+        why it did not become the default.
+      </p>
+
+      <h3>A real alert from the event log</h3>
+      <figure>
+<pre>{"schema": "sentra.guide/1", "type": "alert", "frame_id": 3, "label": "person",
+ "count": 1, "region": "left", "severity": "low", "confidence": 0.602,
+ "text": "Person to your left.",
+ "reason": "person (score 0.60, low) left in 3/3 recent frames; not said in the last 10 s",
+ "track_id": 1, "meters": null, "depth_source": "none", "latency_ms": 31.7,
+ "source": "webcam 0", "spoken": true}</pre>
+        <figcaption>Every cue carries the reason it was spoken. No frame or image is ever written to disk.</figcaption>
+      </figure>
+
+      <h2 id="limits">Limitations and what I would do next</h2>
+      <ul class="list">
+        <li><strong>It is not a navigation aid.</strong> It cannot see glass, steps, curbs, drop-offs or poles. The README says so at the top.</li>
+        <li><strong>Left and right are screen regions.</strong> Tilting or turning the phone changes them. A real version needs the phone's orientation sensor.</li>
+        <li><strong>No trustworthy distance.</strong> Babar's tape-measure tests put the depth model 14 to 19% off after calibration, so distance is shown on screen as an estimate and never spoken.</li>
+        <li><strong>The person check has not been proven on a live hand.</strong> It is tested on fixtures and cropped images. That live test is the first thing I would do.</li>
+        <li><strong>My Android phone was never tested as the camera.</strong> Only iPhones and the laptop webcam were.</li>
+        <li><strong>The laptop is doing the work.</strong> The next real step is running the model on the phone so there is no laptop to carry.</li>
+      </ul>
+    </main>
+  </div>
+
+  <footer class="cs-foot">
+    <a href="../index.html#work">← All projects</a>
+    <a href="nexaconvert.html">Next: NexaConvert →</a>
+  </footer>
+</body>
+</html>

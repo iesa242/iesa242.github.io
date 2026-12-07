@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>American Adirai Forum case study — Mohamed Thameezudeen</title>
+  <meta name="description" content="Case study: the member portal for the American Adirai Forum. Next.js, Supabase and Stripe, with a privilege-escalation bug found in a security audit and fixed in the database.">
+  <meta name="theme-color" content="#f4f2ec">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/case.css">
+</head>
+<body>
+  <header class="cs-top">
+    <a class="cs-brand" href="../index.html">Mohamed Thameezudeen</a>
+    <nav aria-label="Site">
+      <a href="../index.html#work">All projects</a>
+      <a href="https://github.com/iesa242">GitHub</a>
+      <a href="mailto:mohamediesa3@gmail.com">Email</a>
+    </nav>
+  </header>
+
+  <div class="cs">
+    <main>
+      <p class="cs-kicker">Case study · Solo build · Live in production</p>
+      <h1>American Adirai Forum: a member portal where the database enforces the rules</h1>
+      <p class="cs-lead">
+        The website and member portal for a community organisation: sign-up with admin approval, dues and payment
+        history, event registration with online payment, and admin reports. I am the only developer, and the part I
+        am most careful about is who is allowed to do what.
+      </p>
+
+      <dl class="cs-meta">
+        <div><dt>Role</dt><dd>Sole developer</dd></div>
+        <div><dt>When</dt><dd>Feb 2026 – present</dd></div>
+        <div><dt>Stack</dt><dd>Next.js, TypeScript, Supabase, Stripe</dd></div>
+        <div><dt>Size</dt><dd>79 commits, 37 migrations</dd></div>
+      </dl>
+
+      <div class="cs-actions">
+        <a class="primary" href="https://americanadiraiforum.com">Visit the live site</a>
+      </div>
+
+      <div class="note warn">
+        <p><strong>Source is private.</strong></p>
+        <p>
+          The repository holds a real organisation's membership and payment logic, so it is not public. The code on
+          this page is copied from it unchanged.
+        </p>
+      </div>
+
+      <h2 id="problem">The problem</h2>
+      <p>
+        The forum is a community organisation with paying members, annual dues and events. It needed a public site
+        in English and Tamil, plus a portal where members see their own status and payments and a small group of
+        admins manage everyone's.
+      </p>
+      <p>
+        What makes that hard is that three kinds of people use the same database: visitors, members and admins.
+        A member must be able to edit their own name and phone number and nothing else. An admin's powers must come
+        from somewhere a member cannot write to. And new accounts have to be tied to a real person on the existing
+        member list, or anyone could sign up as anyone.
+      </p>
+
+      <h2 id="boundary">What I built, and what I did not</h2>
+      <ul class="list">
+        <li><strong>Mine:</strong> every page, server action, database migration and deployment setting. The project began from the standard <code>create-next-app</code> template.</li>
+        <li><strong>Not mine:</strong> authentication, the Postgres database and row-level security come from Supabase; card handling comes from Stripe Checkout; hosting is Vercel. I never see or store a card number.</li>
+        <li><strong>How I worked:</strong> I used an AI coding assistant throughout.</li>
+      </ul>
+
+      <h2 id="architecture">How it works</h2>
+      <figure>
+<pre>browser
+   │
+   ▼
+middleware.ts          refreshes the session; /dashboard and /admin need a signed-in user
+   ▼
+server actions         check the caller's role from the profiles table, then act
+   │
+   ├── Supabase client (the member's own session)   → row-level security applies
+   └── Supabase admin client (server only)          → approved admin actions, webhooks
+   ▼
+Postgres               column-level grants, row-level security, triggers
+   ▲
+   │  signed webhook
+Stripe Checkout</pre>
+        <figcaption>Request path. The browser never talks to the database with more rights than the signed-in member has.</figcaption>
+      </figure>
+
+      <h3>Tradeoff 1: permissions live in the database</h3>
+      <p>
+        It is quicker to check roles in the page code and let the database accept any write from a signed-in user.
+        I did the opposite. Signed-in users have no general write access to the <code>profiles</code> table; they
+        are granted <code>UPDATE</code> on four named columns only:
+      </p>
+      <figure>
+<pre>REVOKE INSERT, UPDATE ON TABLE public.profiles FROM anon, authenticated;
+
+GRANT UPDATE (
+  first_name,
+  middle_name,
+  last_name,
+  birthdate
+) ON TABLE public.profiles TO authenticated;</pre>
+        <figcaption>supabase/migrations/20260607151000_lock_privileged_writes.sql</figcaption>
+      </figure>
+      <p>
+        A member's role, member type and status are not in that list, so no bug in my page code can let a member
+        change them. The cost is more migrations and slower changes, because every new editable field needs a
+        grant.
+      </p>
+
+      <h3>Tradeoff 2: an account is a request until an admin approves it</h3>
+      <p>
+        Sign-up verifies the email with a one-time code, then leaves the account pending. An admin sees it in a
+        "Pending Requests" view and approves or rejects it. This adds a delay for honest members. In exchange, an
+        account that nobody recognises never reaches the members-only pages.
+      </p>
+
+      <h3>Tradeoff 3: a payment is confirmed by Stripe, not by the browser</h3>
+      <p>
+        After checkout the browser lands on a "success" page, but that page changes nothing. The registration is
+        marked paid only by a webhook whose signature is verified, and the update is written so a repeated webhook
+        is harmless:
+      </p>
+      <figure>
+<pre>const { error } = await admin
+  .from("quran_competition_2025_registrations")
+  .update({ status: "confirmed", payment_status: "paid", /* ids and timestamps */ })
+  .eq("id", registrationId)
+  .eq("payment_status", "pending");   // a second delivery matches no rows</pre>
+        <figcaption>src/lib/quran-competition-payments.ts (fields shortened)</figcaption>
+      </figure>
+
+      <h2 id="debugging">Bugs and edge cases</h2>
+
+      <h3>Any member could have made themselves an admin</h3>
+      <p>
+        In November 2026, just before I opened self-service sign-up, a security audit of the code turned up several
+        problems. The worst was in a database trigger from the first member-directory work. When a profile row is created, the trigger
+        looks up the membership ID on the member directory and copies that member's role onto the profile. It did
+        not check that the account creating the profile owned that membership ID. A signed-in user could insert
+        their own profile with an admin's membership ID and inherit the admin role.
+      </p>
+      <p>
+        The fix is in the trigger itself, so it holds no matter which page or API the request comes through. A
+        profile can link to a membership ID only if that account already holds the claim on it:
+      </p>
+      <figure>
+<pre>IF linking
+   AND NEW.membership_id IS NOT NULL
+   AND coalesce(auth.role(), '') IN ('anon', 'authenticated')
+   AND NOT EXISTS (
+     SELECT 1
+     FROM public.membership_ids
+     WHERE id = NEW.membership_id
+       AND used_by = NEW.user_id
+   ) THEN
+  RAISE EXCEPTION 'Membership ID % has not been claimed by this account.', NEW.membership_id
+    USING ERRCODE = '42501';
+END IF;</pre>
+        <figcaption>supabase/migrations/20261101090000_require_claimed_membership_id.sql</figcaption>
+      </figure>
+
+      <h3>Other findings from the same audit</h3>
+      <ul class="list">
+        <li>
+          <strong>A permission read from user-editable data.</strong> Member type was falling back to
+          <code>user_metadata</code>, which the account owner can edit. It now comes only from the profile row.
+        </li>
+        <li>
+          <strong>An open redirect on login.</strong> The <code>returnTo</code> check was a prefix test
+          (<code>startsWith("/")</code> and not <code>"//"</code>). Browsers treat <code>/\host</code> like
+          <code>//host</code>, so that test can be bypassed. It now parses the URL and compares origins.
+        </li>
+        <li>
+          <strong>Missing response headers.</strong> Added anti-framing, <code>nosniff</code>, referrer and
+          permissions headers, and removed <code>X-Powered-By</code>.
+        </li>
+        <li><strong>Outdated dependencies.</strong> Upgraded Next.js and applied the <code>npm audit</code> fixes.</li>
+      </ul>
+      <figure>
+<pre>// Only follow returnTo when it resolves to this site. Browsers treat "/\host"
+// like "//host", so a simple prefix check is not enough.
+function safeReturnTo(returnTo: string | null): string {
+  if (!returnTo) return "/dashboard";
+  try {
+    const target = new URL(returnTo, window.location.origin);
+    if (target.origin !== window.location.origin) return "/dashboard";
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return "/dashboard";
+  }
+}</pre>
+        <figcaption>src/app/login/page.tsx</figcaption>
+      </figure>
+
+      <h3>A deploy shipped new pages with the old stylesheet</h3>
+      <p>
+        After a redesign, production showed the new page markup styled by the previous CSS. The cause was two
+        caches stacked on each other: Vercel restores the build cache folder before each build, and the bundler's
+        on-disk cache inside it kept an old compile of the global stylesheet. I turned that on-disk cache off for
+        both development and builds. Builds are still fast, and a deploy now always ships the CSS that is in the
+        commit.
+      </p>
+
+      <h2 id="verification">How it was verified</h2>
+      <ul class="list">
+        <li><strong>Migrations are the record.</strong> All 37 schema changes are SQL files in the repository, applied by one script (<code>npm run db:migrate</code>).</li>
+        <li><strong>A seeded test member.</strong> A script creates a test account from environment variables, so sign-in, approval and payment flows can be exercised without touching a real member.</li>
+        <li><strong>Webhook signatures.</strong> The payment endpoint rejects any request whose Stripe signature does not verify, and returns an error if the signing secret is not configured.</li>
+        <li><strong>The audit itself</strong>, plus the <code>npm audit</code> fixes and ESLint.</li>
+      </ul>
+      <p>
+        There is no automated test suite. Everything above was checked by hand, and that is the project's biggest
+        gap.
+      </p>
+
+      <h2 id="limits">Limitations and what I would do next</h2>
+      <ul class="list">
+        <li><strong>Write database tests first.</strong> The privilege bug would have been caught by one test that signs in as a member and tries to insert a profile with someone else's ID. I would add tests for every row-level security policy and grant.</li>
+        <li><strong>Each event has its own tables and pages.</strong> The 2026 competition and the Summer Games were built separately. A third event should use a shared event and registration model.</li>
+        <li><strong>One developer.</strong> Nobody else reviews my changes. A second person reading the access policies would be worth more than another pass by me.</li>
+      </ul>
+    </main>
+  </div>
+
+  <footer class="cs-foot">
+    <a href="nexaconvert.html">← Previous: NexaConvert</a>
+    <a href="../index.html#work">All projects</a>
+  </footer>
+</body>
+</html>
