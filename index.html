@@ -1,28 +1,478 @@
 <!doctype html>
-<html lang="en-US">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>My Soccer Page</title>
-  </head>
-  <body>
-    <h1>My Favorite Sport: Soccer</h1>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mohamed Thameezudeen — Cybersecurity &amp; Full-Stack Developer</title>
+  <meta name="description" content="Mohamed Thameezudeen — final-year Computer Science student at Sacramento State focused on cybersecurity, IT infrastructure and full-stack development.">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta property="og:title" content="Mohamed Thameezudeen — Cybersecurity & Full-Stack Developer">
+  <meta property="og:description" content="Final-year CS student at Sacramento State. Cybersecurity, full-stack development, AI training.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
 
-    <p>
-      My favorite sport is <strong>soccer</strong> because it is exciting,
-      competitive, and played all around the world. My favorite player is
-      <strong>Cristiano Ronaldo</strong> because he works hard, scores amazing
-      goals, and has inspired many soccer fans. I like watching soccer highlights
-      on
-      <a href="https://www.youtube.com/">YouTube</a>
-      and reading soccer news on
-      <a href="https://www.espn.com/soccer/">ESPN Soccer</a>.
-    </p>
+  <!-- Boot overlay -->
+  <div id="boot" class="boot" role="presentation">
+    <div class="boot-inner">
+      <div id="boot-log" class="boot-log"></div>
+      <div class="boot-bar"><i id="boot-fill"></i></div>
+      <p class="boot-skip">click or press any key to skip</p>
+    </div>
+  </div>
 
-    <img
-      src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Cristiano_Ronaldo_20120609.jpg/250px-Cristiano_Ronaldo_20120609.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
-      alt="Cristiano Ronaldo playing soccer"
-      width="300"
-    />
-  </body>
+  <div class="progress" aria-hidden="true"><i id="progress-fill"></i></div>
+  <canvas id="net" class="leaf-canvas" aria-hidden="true"></canvas>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+  <!-- Nav -->
+  <header class="nav" id="nav">
+    <a class="brand" href="#top" aria-label="Mohamed Thameezudeen — home">
+      <span class="brand-mark">MT</span><span class="brand-text">mohamed<b>_</b></span>
+    </a>
+    <nav class="nav-links" id="nav-links" aria-label="Primary">
+      <a href="#about"><span>01</span>About</a>
+      <a href="#terminal"><span>02</span>Terminal</a>
+      <a href="#work"><span>03</span>Work</a>
+      <a href="#experience"><span>04</span>Experience</a>
+      <a href="#github"><span>05</span>GitHub</a>
+      <a href="#contact"><span>06</span>Contact</a>
+    </nav>
+    <a class="nav-status" href="#contact"><i></i>Open to work</a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links"><i></i><i></i></button>
+  </header>
+
+  <main id="top">
+
+    <!-- Hero -->
+    <section class="hero" id="hero">
+      <div class="hero-grid" aria-hidden="true"></div>
+
+      <div class="hero-body wrap">
+        <p class="hero-kicker"><span class="dot"></span>CS @ Sac State</p>
+
+        <h1 class="hero-name" id="hero-name" aria-label="Mohamed Thameezudeen">
+          <span class="hero-line" data-scramble aria-hidden="true">Mohamed</span>
+          <span class="hero-line hero-line--outline" data-scramble aria-hidden="true">Thameezudeen</span>
+        </h1>
+
+        <div class="hero-row">
+          <p class="hero-role"><span class="prompt">&gt;</span> <span id="rotator" class="rotator">securing systems.</span><span class="caret" aria-hidden="true"></span></p>
+          <p class="hero-lede">Final-year Computer Science student aiming at a career in <strong>cybersecurity</strong>. I build and ship full-stack web apps, train AI models, and have spent years fixing real people's tech problems face to face.</p>
+        </div>
+
+        <div class="hero-cta">
+          <a class="btn btn--solid magnetic" href="#work">See my work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn magnetic" href="https://github.com/iesa242" target="_blank" rel="noopener">
+            <svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.800 1.300 3.500 1 .1-.8.4-1.300.800-1.600-2.700-.300-5.500-1.300-5.500-5.900 0-1.300.500-2.400 1.200-3.200-.100-.300-.500-1.500.100-3.200 0 0 1-.300 3.300 1.200a11.500 11.500 0 0 1 6 0c2.300-1.500 3.300-1.200 3.300-1.200.700 1.700.200 2.900.100 3.200.800.800 1.200 1.900 1.200 3.200 0 4.600-2.800 5.600-5.500 5.900.400.400.800 1.100.800 2.200v3.300c0 .300.200.700.800.600A12 12 0 0 0 12 .5z"/></svg>
+            GitHub
+          </a>
+          <a class="btn magnetic" href="https://www.linkedin.com/in/mohamed-thameezudeen/" target="_blank" rel="noopener">
+            <svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.980 3.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM3 9.500h4V21H3zM9.500 9.500h3.800v1.600h.100c.500-1 1.800-2 3.800-2 4 0 4.800 2.600 4.800 6.100V21h-4v-5.100c0-1.200 0-2.800-1.700-2.800s-2 1.300-2 2.700V21h-4z"/></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+
+      <dl class="hud wrap">
+        <div><dt>Focus</dt><dd>Cybersecurity &amp; IT</dd></div>
+        <div><dt>Degree</dt><dd>B.S. Computer Science · Dec 2026</dd></div>
+        <div><dt>Latest</dt><dd><span class="amber">★</span> 1st place, Capital Hacks 5.0</dd></div>
+      </dl>
+    </section>
+
+    <!-- Marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>JavaScript</span><i>✦</i><span>Next.js</span><i>✦</i><span>React</span><i>✦</i><span>Python</span><i>✦</i><span>Java</span><i>✦</i><span>C / C++</span><i>✦</i><span>MERN</span><i>✦</i><span>REST APIs</span><i>✦</i><span>Networking</span><i>✦</i><span>Troubleshooting</span><i>✦</i><span>Git</span><i>✦</i><span>Jira</span><i>✦</i><span>Figma</span><i>✦</i><span>Supabase</span><i>✦</i>
+        <span>JavaScript</span><i>✦</i><span>Next.js</span><i>✦</i><span>React</span><i>✦</i><span>Python</span><i>✦</i><span>Java</span><i>✦</i><span>C / C++</span><i>✦</i><span>MERN</span><i>✦</i><span>REST APIs</span><i>✦</i><span>Networking</span><i>✦</i><span>Troubleshooting</span><i>✦</i><span>Git</span><i>✦</i><span>Jira</span><i>✦</i><span>Figma</span><i>✦</i><span>Supabase</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- About -->
+    <section class="section wrap" id="about">
+      <header class="sec-head reveal">
+        <span class="sec-idx">01</span><h2>About</h2><span class="sec-rule"></span><span class="sec-tag">// who's behind the keyboard</span>
+      </header>
+
+      <div class="about">
+        <div class="about-copy reveal">
+          <p class="about-big">I build web apps, troubleshoot technical problems, and I'm moving into <em>cybersecurity</em>.</p>
+          <p>I'm a final-year Computer Science student at California State University, Sacramento, with a strong interest in cybersecurity, IT infrastructure and software development.</p>
+          <p>My background is an unusual mix: years of hands-on technical troubleshooting behind a retail counter, full-stack development on apps that are live in production, and AI training work evaluating model output. Together they've taught me to diagnose fast, explain clearly and build things that hold up.</p>
+          <p>Right now I'm deepening my knowledge of networking and security best practices while working toward my Security+, Network+ and Google Cybersecurity certifications — and looking for the role that launches my career in security.</p>
+        </div>
+
+        <div class="about-side">
+          <figure class="about-photo reveal" style="--d:.05s">
+            <img src="assets/mohamed.jpg" alt="Mohamed Thameezudeen" width="802" height="1345" loading="lazy">
+          </figure>
+
+        <ul class="stats reveal" style="--d:.1s">
+          <li><b><span data-count="1">1</span><sup>st</sup></b><span>place — Health &amp; Accessibility track, Capital Hacks 5.0</span></li>
+          <li><b><span data-count="3">3</span><sup>+ yrs</sup></b><span>of customer-facing technical support and troubleshooting</span></li>
+          <li><b><span data-count="5">5</span></b><span>projects built — from a live production app to hackathon prototypes</span></li>
+          <li><b><span data-count="2026">2026</span></b><span>B.S. Computer Science, Sacramento State — graduating December</span></li>
+        </ul>
+        </div>
+      </div>
+
+      <div class="skills reveal">
+        <div class="skill-col">
+          <h3>Languages</h3>
+          <p class="skill-note">With LLM assistance</p>
+          <ul class="chips"><li>JavaScript</li><li>TypeScript</li><li>Python</li><li>Java</li><li>C</li><li>C++</li></ul>
+        </div>
+        <div class="skill-col">
+          <h3>Frameworks</h3>
+          <p class="skill-note">With LLM assistance</p>
+          <ul class="chips"><li>Next.js</li><li>React</li><li>MERN stack</li><li>Supabase</li><li>Tailwind CSS</li></ul>
+        </div>
+        <div class="skill-col">
+          <h3>IT &amp; Security</h3>
+          <ul class="chips"><li>Troubleshooting</li><li>Network basics</li><li>Device setup</li><li>Technical support</li><li>Role-based access</li></ul>
+        </div>
+        <div class="skill-col">
+          <h3>Tools &amp; AI</h3>
+          <ul class="chips"><li>Git</li><li>VS Code</li><li>Jira</li><li>Figma</li><li>Google Stitch</li><li>AI model evaluation</li><li>Data annotation</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Terminal -->
+    <section class="section wrap" id="terminal">
+      <header class="sec-head reveal">
+        <span class="sec-idx">02</span><h2>Terminal</h2><span class="sec-rule"></span><span class="sec-tag">// go on, type something</span>
+      </header>
+
+      <div class="term reveal" id="term">
+        <div class="term-bar">
+          <span class="term-dots"><i></i><i></i><i></i></span>
+          <span class="term-title">guest@mt: ~</span>
+          <span class="term-hint">try <kbd>help</kbd></span>
+        </div>
+        <div class="term-body" id="term-body" tabindex="-1">
+          <div id="term-out" class="term-out" aria-live="polite"></div>
+          <label class="term-line" for="term-input">
+            <span class="term-prompt">guest@mt:~$</span>
+            <input id="term-input" class="term-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminal input — type help for commands">
+          </label>
+        </div>
+        <div class="term-chips" id="term-chips">
+          <button type="button" data-cmd="whoami">whoami</button>
+          <button type="button" data-cmd="neofetch">neofetch</button>
+          <button type="button" data-cmd="projects">projects</button>
+          <button type="button" data-cmd="skills">skills</button>
+          <button type="button" data-cmd="experience">experience</button>
+          <button type="button" data-cmd="contact">contact</button>
+          <button type="button" data-cmd="sudo hire-me">sudo hire-me</button>
+          <button type="button" data-cmd="clear">clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Work -->
+    <section class="section wrap" id="work">
+      <header class="sec-head reveal">
+        <span class="sec-idx">03</span><h2>Selected work</h2><span class="sec-rule"></span><span class="sec-tag">// things I've built</span>
+      </header>
+
+      <!-- Featured: Sentra -->
+      <article class="card card--feature tilt reveal">
+        <div class="card-copy">
+          <p class="card-flag"><span class="amber">★ 1st place</span> Health &amp; Accessibility · Capital Hacks 5.0 · Nov 2026</p>
+          <h3>Sentra Guide</h3>
+          <p class="card-sub">AI-powered assistive tech for people with visual impairments</p>
+          <p>Built in three days at Sacramento State's Carlsen Center with two teammates. Sentra uses real-time computer vision to identify nearby objects and obstacles, then speaks audio alerts so the user knows what's around them. We mounted a camera on a white cane to test it as a physical prototype, and reshaped the design around feedback from people with visual impairments, nurses and a retina specialist.</p>
+          <ul class="tags"><li>Computer vision</li><li>Python</li><li>Real-time audio</li><li>Hardware prototype</li><li>Team of 3</li></ul>
+          <div class="card-links">
+            <a class="link" href="projects/sentra.html">Read the case study <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            <a class="link" href="https://github.com/babarchechi/sentra" target="_blank" rel="noopener">Source on GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            <a class="link" href="https://docs.google.com/presentation/d/1YVKEa6YSNDZY5uoK6RXyPcbn5VOsfBgCVnW3ip2RYsY/edit?usp=sharing" target="_blank" rel="noopener">Presentation &amp; demo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          </div>
+        </div>
+        <div class="viz viz-sentra" aria-hidden="true">
+          <span class="vf vf-tl"></span><span class="vf vf-tr"></span><span class="vf vf-bl"></span><span class="vf vf-br"></span>
+          <span class="vf-rec"><i></i>CAM_01 · LIVE</span>
+          <div class="bbox b1"><em>chair · 0.94</em></div>
+          <div class="bbox b2"><em>doorway · 0.88</em></div>
+          <div class="bbox b3"><em>obstacle · 1.2 m</em></div>
+          <div class="scan"></div>
+          <div class="audio">
+            <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span>audio › "obstacle ahead, slightly left"</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="cards">
+        <!-- NexaConvert -->
+        <article class="card tilt reveal">
+          <div class="viz viz-chart" aria-hidden="true">
+            <span class="viz-pill"><i></i>LIVE</span>
+            <span class="viz-read" id="chart-read">+0.00%</span>
+            <svg id="chart" viewBox="0 0 400 180" preserveAspectRatio="none">
+              <defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1b7f3b" stop-opacity=".28"/><stop offset="1" stop-color="#1b7f3b" stop-opacity="0"/></linearGradient></defs>
+              <path id="chart-area" fill="url(#cg)" d=""/>
+              <path id="chart-line" fill="none" stroke="#1b7f3b" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" d=""/>
+            </svg>
+          </div>
+          <div class="card-copy">
+            <p class="card-flag"><span class="acc">● Live in production</span></p>
+            <h3>NexaConvert</h3>
+            <p class="card-sub">Conversions &amp; financial tools, full-stack</p>
+            <p>A full-stack web app on the Next.js App Router with real-time data, charts and live pricing. I built the API routes and caching layer for performance, and designed a modular architecture around several third-party APIs.</p>
+            <ul class="tags"><li>Next.js</li><li>React</li><li>API routes</li><li>Caching</li></ul>
+            <div class="card-links">
+              <a class="link" href="projects/nexaconvert.html">Read the case study <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a class="link" href="https://nexaconvert.com" target="_blank" rel="noopener">nexaconvert.com <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- American Adirai Forum -->
+        <article class="card tilt reveal" style="--d:.08s">
+          <div class="viz viz-aaf" aria-hidden="true">
+            <div class="aaf-card">
+              <span class="aaf-org">American Adirai Forum</span>
+              <b>Member</b>
+              <span class="aaf-status"><i></i>Active</span>
+            </div>
+            <ul class="aaf-rows">
+              <li><span>Signed in</span><b class="ok">✓</b></li>
+              <li><span>Dues paid</span><b class="ok">✓</b></li>
+              <li><span>Receipt.pdf</span><b>↓</b></li>
+            </ul>
+          </div>
+          <div class="card-copy">
+            <p class="card-flag"><span class="acc">● Live in production</span></p>
+            <h3>American Adirai Forum</h3>
+            <p class="card-sub">Community • Support • Connection</p>
+            <p>The official website for the American Adirai Forum community. Built with Next.js and TypeScript, with member accounts on Supabase, online payments through Stripe and PDF exports, deployed on Vercel.</p>
+            <ul class="tags"><li>Next.js</li><li>TypeScript</li><li>Supabase</li><li>Stripe</li><li>Tailwind CSS</li></ul>
+            <div class="card-links">
+              <a class="link" href="projects/aaf.html">Read the case study <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a class="link" href="https://americanadiraiforum.com" target="_blank" rel="noopener">americanadiraiforum.com <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Eyebrow Hub -->
+        <article class="card tilt reveal">
+          <div class="viz viz-book" aria-hidden="true">
+            <div class="book-head"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+            <div class="book-grid">
+              <i></i><i class="taken"></i><i></i><i></i><i class="taken"></i>
+              <i class="taken"></i><i></i><i class="pick"><b>Booked ✓</b></i><i></i><i></i>
+              <i></i><i></i><i class="taken"></i><i></i><i class="taken"></i>
+              <i></i><i class="taken"></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="card-copy">
+            <p class="card-flag">Senior project · Team Haki Stack</p>
+            <h3>Eyebrow Hub</h3>
+            <p class="card-sub">Booking platform for a real client</p>
+            <p>A modern online booking site for a local eyebrow threading studio in Yuba City, built with my senior project team for a real client and presented at Sac State's Computer Science Senior Project Showcase.</p>
+            <ul class="tags"><li>TypeScript</li><li>Vercel</li><li>Client work</li><li>Agile</li></ul>
+          </div>
+        </article>
+
+        <!-- DiverseSmile -->
+        <article class="card tilt reveal" style="--d:.08s">
+          <div class="viz viz-clinic" aria-hidden="true">
+            <div class="roles"><span class="on">Admin</span><span>Dentist</span><span>Front desk</span><span>Patient</span></div>
+            <ul class="appts">
+              <li><time>09:00</time><span>Cleaning</span><b class="ok">confirmed</b></li>
+              <li><time>10:30</time><span>Consultation</span><b class="ok">confirmed</b></li>
+              <li><time>13:15</time><span>Follow-up</span><b class="wait">reminder sent</b></li>
+              <li><time>15:00</time><span>X-ray review</span><b>billing</b></li>
+            </ul>
+          </div>
+          <div class="card-copy">
+            <p class="card-flag">Team project</p>
+            <h3>DiverseSmile</h3>
+            <p class="card-sub">Dental clinic management system</p>
+            <p>A MERN-stack app covering appointments, billing and patient records. We ran it as an Agile team with sprints in Jira, and I worked on role-based access, scheduling, notifications and security practices.</p>
+            <ul class="tags"><li>MongoDB</li><li>Express</li><li>React</li><li>Node.js</li><li>Jira</li></ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section class="section wrap" id="experience">
+      <header class="sec-head reveal">
+        <span class="sec-idx">04</span><h2>Experience</h2><span class="sec-rule"></span><span class="sec-tag">// where I've put in the hours</span>
+      </header>
+
+      <ol class="timeline" id="timeline">
+        <li class="tl-fill" aria-hidden="true"><i id="tl-fill"></i></li>
+
+        <li class="tl-item reveal">
+          <div class="tl-when"><span>Apr 2026 — Present</span><em>Remote</em></div>
+          <div class="tl-what">
+            <div class="tl-head"><img class="tl-logo" src="assets/logos/handshake.jpg" alt="Handshake logo" width="48" height="48" loading="lazy"><h3>AI Trainer <span class="co co-handshake">@ Handshake</span></h3></div>
+            <ul>
+              <li>Contribute to multiple AI training projects, each with its own scope, requirements and evaluation criteria.</li>
+              <li>Evaluate AI-generated output — including images — for accuracy, quality, consistency and prompt adherence.</li>
+              <li>Spot errors, artifacts and deviations, and write structured feedback that improves model performance.</li>
+            </ul>
+            <ul class="tags"><li>AI model evaluation</li><li>Data annotation</li><li>Quality assurance</li></ul>
+          </div>
+        </li>
+
+        <li class="tl-item reveal">
+          <div class="tl-when"><span>Jul 2024 — Oct 2026</span><em>Sacramento, CA</em></div>
+          <div class="tl-what">
+            <div class="tl-head"><img class="tl-logo" src="assets/logos/metro.jpg" alt="Metro by T-Mobile logo" width="48" height="48" loading="lazy"><h3>Sales Representative / Store Manager <span class="co co-metro">@ Metro by T-Mobile</span></h3></div>
+            <ul>
+              <li>Diagnosed and resolved mobile device, network connectivity and account problems for customers every day.</li>
+              <li>Promoted to Retail Store Manager on the strength of performance and leadership.</li>
+              <li>Trained team members in technical troubleshooting, customer service and store procedures.</li>
+            </ul>
+            <ul class="tags"><li>Technical support</li><li>Team leadership</li><li>Customer service</li></ul>
+          </div>
+        </li>
+
+        <li class="tl-item reveal">
+          <div class="tl-when"><span>Apr 2024 — Jul 2024</span></div>
+          <div class="tl-what">
+            <div class="tl-head"><img class="tl-logo" src="assets/logos/verizon.jpg" alt="Verizon logo" width="48" height="48" loading="lazy"><h3>Account Manager <span class="co co-verizon">@ Verizon</span></h3></div>
+            <ul>
+              <li>Customer-facing technical support for internet service, connectivity and account issues.</li>
+              <li>Walked customers through service setup and troubleshooting until the connection was solid.</li>
+            </ul>
+            <ul class="tags"><li>Internet services</li><li>Account management</li></ul>
+          </div>
+        </li>
+
+        <li class="tl-item reveal">
+          <div class="tl-when"><span>Jun 2022 — Aug 2023</span></div>
+          <div class="tl-what">
+            <div class="tl-head"><img class="tl-logo" src="assets/logos/cricket.jpg" alt="Cricket Wireless logo" width="48" height="48" loading="lazy"><h3>Sales Representative <span class="co co-cricket">@ Cricket Wireless</span></h3></div>
+            <ul>
+              <li>Diagnosed phone issues, handled transfers and device setup in store and over the phone.</li>
+              <li>Explained devices, plans, insurance and billing in plain language; managed inventory and daily operations.</li>
+            </ul>
+            <ul class="tags"><li>Device diagnostics</li><li>Operations</li></ul>
+          </div>
+        </li>
+      </ol>
+
+      <div class="edu">
+        <div class="edu-col reveal">
+          <h3 class="mini">Education</h3>
+          <div class="edu-item">
+            <img class="org-logo" src="assets/logos/sacstate.jpg" alt="Sacramento State logo" width="44" height="44" loading="lazy">
+            <div>
+              <b>California State University, Sacramento</b>
+              <span>B.S. Computer Science</span>
+              <em>Aug 2024 — Dec 2026</em>
+            </div>
+          </div>
+          <div class="edu-item">
+            <img class="org-logo" src="assets/logos/scc.jpg" alt="Sacramento City College logo" width="44" height="44" loading="lazy">
+            <div>
+              <b>Sacramento City College</b>
+              <span>Computer Science Transfer Certificate</span>
+              <em>Jun 2022 — May 2024</em>
+            </div>
+          </div>
+        </div>
+
+        <div class="edu-col reveal" style="--d:.08s">
+          <h3 class="mini">Certifications</h3>
+          <div class="cert"><img class="org-logo org-logo--icon" src="assets/logos/comptia.svg" alt="CompTIA logo" width="44" height="44" loading="lazy"><div><b>CompTIA Security+</b><em>In progress</em></div></div>
+          <div class="cert"><img class="org-logo org-logo--icon" src="assets/logos/comptia.svg" alt="CompTIA logo" width="44" height="44" loading="lazy"><div><b>CompTIA Network+</b><em>In progress</em></div></div>
+          <div class="cert"><img class="org-logo org-logo--icon" src="assets/logos/google.svg" alt="Google logo" width="44" height="44" loading="lazy"><div><b>Google Cybersecurity Certificate</b><em>In progress</em></div></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- GitHub -->
+    <section class="section wrap" id="github">
+      <header class="sec-head reveal">
+        <span class="sec-idx">05</span><h2>GitHub</h2><span class="sec-rule"></span><span class="sec-tag">// pulled live from the API</span>
+      </header>
+
+      <div class="gh">
+        <aside class="gh-card reveal">
+          <div class="gh-top">
+            <img class="gh-avatar" src="https://avatars.githubusercontent.com/u/60580568?v=4&s=240" alt="GitHub avatar for iesa242" width="96" height="96" loading="lazy">
+            <div>
+              <b>Mohamed Thameezudeen</b>
+              <a href="https://github.com/iesa242" target="_blank" rel="noopener">@iesa242</a>
+            </div>
+          </div>
+          <p class="gh-bio" id="gh-bio">Final Year CS Student</p>
+          <dl class="gh-stats">
+            <div><dt>Public repos</dt><dd id="gh-repos">3</dd></div>
+            <div><dt>Followers</dt><dd id="gh-followers">0</dd></div>
+            <div><dt>On GitHub since</dt><dd id="gh-since">2020</dd></div>
+          </dl>
+          <a class="btn btn--solid btn--block magnetic" href="https://github.com/iesa242" target="_blank" rel="noopener">
+            <svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.800 1.300 3.500 1 .1-.8.4-1.300.800-1.600-2.700-.300-5.500-1.300-5.500-5.900 0-1.300.500-2.400 1.200-3.200-.100-.300-.500-1.500.100-3.200 0 0 1-.300 3.300 1.200a11.500 11.500 0 0 1 6 0c2.300-1.500 3.300-1.200 3.300-1.200.700 1.700.200 2.900.100 3.200.800.800 1.200 1.900 1.200 3.200 0 4.600-2.800 5.600-5.500 5.900.400.400.800 1.100.800 2.200v3.300c0 .300.200.700.800.600A12 12 0 0 0 12 .5z"/></svg>
+            View profile
+          </a>
+          <p class="gh-src" id="gh-src">loading…</p>
+        </aside>
+
+        <div class="gh-contrib reveal" id="gh-contrib" style="--d:.08s">
+          <div class="gh-contrib-head">
+            <p><b id="gh-total">—</b> contributions in the last year</p>
+            <a class="link" href="https://github.com/iesa242" target="_blank" rel="noopener">Open on GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          </div>
+          <div class="gh-scroll">
+            <div class="gh-months" id="gh-months" aria-hidden="true"></div>
+            <div class="gh-grid" id="gh-grid" role="img" aria-label="GitHub contribution calendar for the last year"></div>
+          </div>
+          <p class="gh-fail">Couldn't load the contribution calendar. <a href="https://github.com/iesa242" target="_blank" rel="noopener">See it on GitHub ↗</a></p>
+          <div class="gh-contrib-foot">
+            <span class="gh-tip" id="gh-tip">Hover a square to see that day.</span>
+            <span class="gh-legend" aria-hidden="true">Less <i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</span>
+          </div>
+          <dl class="gh-mini">
+            <div><dt>Active days</dt><dd id="gh-active">—</dd></div>
+            <div><dt>Best day</dt><dd id="gh-best">—</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact" id="contact">
+      <div class="wrap">
+        <p class="contact-kicker reveal"><span class="sec-idx">06</span> Contact <em>// open to cybersecurity, IT &amp; software roles — on-site, hybrid or remote</em></p>
+        <h2 class="contact-big reveal">Let's build<br>something <span>secure.</span></h2>
+
+        <div class="contact-row reveal">
+          <button class="mail magnetic" id="copy-mail" type="button" data-mail="mohamediesa3@gmail.com">
+            <span class="mail-addr">mohamediesa3@gmail.com</span>
+            <span class="mail-act" id="copy-label">click to copy</span>
+          </button>
+          <div class="contact-links">
+            <a class="btn magnetic" href="mailto:mohamediesa3@gmail.com">Email me</a>
+            <a class="btn magnetic" href="https://www.linkedin.com/in/mohamed-thameezudeen/" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a class="btn magnetic" href="https://github.com/iesa242" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span>© <span id="year">2026</span> Mohamed Thameezudeen</span>
+    <a href="https://github.com/iesa242/iesa242.github.io">Source for this site</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
 </html>
